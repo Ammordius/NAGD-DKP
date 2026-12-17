@@ -293,11 +293,10 @@ export function stripEventNameSuffix(eventName) {
   return { eventName: name, dateIso }
 }
 
-function inferYearFromIso(dateIso, fallbackYear) {
+function inferYearFromIso(dateIso, fallbackYear, referenceMonth = parseDateIso(getTodayNyDate()).month) {
   const { month } = parseDateIso(dateIso)
-  const today = parseDateIso(getTodayNyDate())
   let year = fallbackYear
-  if (month < today.month - 6) year += 1
+  if (month < referenceMonth - 6) year += 1
   return year
 }
 
@@ -329,14 +328,20 @@ export function snapToWednesdayOnOrBefore(dateIso) {
 
 /**
  * @param {string} scheduleTitle
- * @param {number} fallbackYear
+ * @param {number} [fallbackYear] When provided, uses this exact year instead of inferring from today's month.
  * @returns {string | null} YYYY-MM-DD
  */
 export function parseTitlePeriodStart(scheduleTitle, fallbackYear) {
   const m = String(scheduleTitle || '').match(SCHEDULE_TITLE_RE)
   if (!m) return null
   const [month, day] = m[1].split('/').map(Number)
-  const year = inferYearFromIso(formatDateIso({ year: fallbackYear, month, day }), fallbackYear)
+  let year
+  if (typeof fallbackYear === 'number' && Number.isFinite(fallbackYear)) {
+    year = fallbackYear
+  } else {
+    const today = parseDateIso(getTodayNyDate())
+    year = inferYearFromIso(formatDateIso({ year: today.year, month, day }), today.year, today.month)
+  }
   return formatDateIso({ year, month, day })
 }
 
@@ -353,19 +358,23 @@ export function assignWeeksFromPeriodStart(rows, periodStart) {
 }
 
 function inferPeriodStart(rows, scheduleTitle) {
-  const fallbackYear = rows.length
-    ? parseDateIso(rows[0].dateIso).year
-    : new Date().getFullYear()
-  const titleStart = parseTitlePeriodStart(scheduleTitle, fallbackYear)
-  if (titleStart) return snapToWednesdayOnOrBefore(titleStart)
-  if (rows.length) {
-    const minDate = rows.reduce(
-      (min, row) => (row.dateIso < min ? row.dateIso : min),
-      rows[0].dateIso
-    )
-    return snapToWednesdayOnOrBefore(minDate)
+  if (!rows.length) {
+    const titleStart = parseTitlePeriodStart(scheduleTitle)
+    return titleStart ? snapToWednesdayOnOrBefore(titleStart) : null
   }
-  return null
+  const minDate = rows.reduce(
+    (min, row) => (row.dateIso < min ? row.dateIso : min),
+    rows[0].dateIso
+  )
+  const { year: minYear, month: minMonth } = parseDateIso(minDate)
+  const m = String(scheduleTitle || '').match(SCHEDULE_TITLE_RE)
+  if (m) {
+    const [titleMonth] = m[1].split('/').map(Number)
+    const titleYear = titleMonth === 12 && minMonth === 1 ? minYear - 1 : minYear
+    const titleStart = parseTitlePeriodStart(scheduleTitle, titleYear)
+    if (titleStart) return snapToWednesdayOnOrBefore(titleStart)
+  }
+  return snapToWednesdayOnOrBefore(minDate)
 }
 
 /**
@@ -479,7 +488,9 @@ export function parseSchedulePasteRaw(text) {
     .filter(Boolean)
 
   let currentWeek = 1
-  let fallbackYear = new Date().getFullYear()
+  const today = parseDateIso(getTodayNyDate())
+  let fallbackYear = today.year
+  let referenceMonth = today.month
   const rows = []
 
   for (const rawLine of lines) {
@@ -506,14 +517,22 @@ export function parseSchedulePasteRaw(text) {
     let dateIso = suffixDateIso
 
     if (suffixDateIso) {
-      fallbackYear = parseDateIso(suffixDateIso).year
+      const parsed = parseDateIso(suffixDateIso)
+      fallbackYear = parsed.year
+      referenceMonth = parsed.month
     }
 
     if (!dateIso) {
       const month = Number(monthStr)
       const day = Number(dayStr)
-      const year = inferYearFromIso(formatDateIso({ year: fallbackYear, month, day }), fallbackYear)
+      const year = inferYearFromIso(
+        formatDateIso({ year: fallbackYear, month, day }),
+        fallbackYear,
+        referenceMonth,
+      )
       dateIso = formatDateIso({ year, month, day })
+      fallbackYear = year
+      referenceMonth = month
     }
 
     rows.push({

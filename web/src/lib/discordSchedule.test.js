@@ -350,6 +350,19 @@ describe('discordSchedule', () => {
     assert.equal(slot.dayName, 'Thursday')
   })
 
+  it('parseSchedulePaste keeps year-end rollover weeks when title starts in December and first raid is in January', () => {
+    const rolloverPaste = [
+      '12/31 - 01/13 Raid Schedule',
+      'Week 1:',
+      'Thursday 01/01 8pm est: Fire Minis - January 1, 2027 8:00 PM',
+      'Week 2',
+      'Thursday 01/08 8pm est: PoTime - January 8, 2027 8:00 PM',
+    ].join('\n')
+    const { rows, periodStart } = parseSchedulePaste(rolloverPaste)
+    assert.equal(periodStart, '2026-12-30')
+    assert.deepEqual(rows.map((r) => r.week), [1, 2])
+  })
+
   it('addDays handles month boundaries', () => {
     assert.equal(addDays('2026-06-30', 1), '2026-07-01')
   })
