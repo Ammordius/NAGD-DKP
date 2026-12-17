@@ -91,7 +91,36 @@ th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #27
 th { color: #a1a1aa; font-weight: 600; }
 
 /* Character History: keep the DKP columns narrow so the row fits the page */
-.loot-recipients-table { table-layout: fixed; }
+.loot-recipients-filters {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.loot-recipients-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+.loot-recipients-filter select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--dkp-border);
+  border-radius: 6px;
+  background: var(--dkp-page-bg);
+  color: #e4e4e7;
+  color-scheme: dark;
+  min-width: 8rem;
+}
+.loot-recipients-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.loot-recipients-table {
+  table-layout: fixed;
+  min-width: 52rem;
+}
 .loot-recipients-table th,
 .loot-recipients-table td { padding: 0.4rem 0.4rem; vertical-align: top; }
 .loot-recipients-table .col-account { width: 11rem; }
@@ -110,7 +139,155 @@ th { color: #a1a1aa; font-weight: 600; }
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.loot-recipients-account { overflow-wrap: break-word; }
+.loot-recipients-class { color: #a1a1aa; }
 .loot-recipients-table .loot-list { font-size: 0.85rem; overflow-wrap: break-word; }
+.loot-recipients-items {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.loot-recipients-items li + li { margin-top: 0.15rem; }
+.loot-recipients-cost { color: #71717a; }
+.loot-recipients-toggle {
+  background: none;
+  border: none;
+  color: var(--link-color, #3b82f6);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  font-size: inherit;
+  text-align: left;
+}
+.loot-recipients-toggle--collapse {
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+}
+.loot-recipients-mobile-label { display: none; }
+
+@media (max-width: 900px) and (min-width: 641px) {
+  .loot-recipients-table {
+    min-width: 46rem;
+    font-size: 0.9rem;
+  }
+  .loot-recipients-table .col-account { width: 9.5rem; }
+  .loot-recipients-table .col-class { width: 7rem; }
+  .loot-recipients-table .col-window { width: 5.25rem; }
+  .loot-recipients-table .col-char { width: 6.8rem; }
+  .loot-recipients-table .col-account-dkp { width: 6.25rem; }
+}
+
+@media (max-width: 640px) {
+  .loot-recipients-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  .loot-recipients-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+  .loot-recipients-filter select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    font-size: 1rem;
+  }
+  .loot-recipients-table-wrap { overflow-x: visible; }
+  .loot-recipients-table,
+  html[data-ambiance-theme]:not([data-ambiance-theme="default"]) .loot-recipients-table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    table-layout: auto;
+    background: transparent;
+  }
+  .loot-recipients-table thead,
+  .loot-recipients-table colgroup { display: none; }
+  .loot-recipients-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .loot-recipients-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "account account class"
+      "window char balance"
+      "loot loot loot";
+    gap: 0.5rem 0.45rem;
+    padding: 0.75rem;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    background: var(--dkp-page-bg);
+  }
+  html[data-ambiance-theme]:not([data-ambiance-theme="default"]) .loot-recipients-table tbody tr {
+    border-color: var(--dkp-border);
+  }
+  .loot-recipients-table tbody td {
+    display: block;
+    border-bottom: none;
+    padding: 0;
+  }
+  .loot-recipients-account {
+    grid-area: account;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .loot-recipients-class {
+    grid-area: class;
+    justify-self: end;
+    align-self: center;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .loot-recipients-table td.num {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.4rem 0.45rem;
+    border: 1px solid #27272a;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    white-space: normal;
+  }
+  .loot-recipients-window { grid-area: window; }
+  .loot-recipients-char { grid-area: char; }
+  .loot-recipients-balance { grid-area: balance; }
+  .loot-recipients-mobile-label {
+    display: block;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    color: #a1a1aa;
+    font-weight: 500;
+  }
+  .loot-recipients-num-val {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e4e4e7;
+    font-variant-numeric: tabular-nums;
+  }
+  .loot-recipients-table .loot-list {
+    grid-area: loot;
+    border-top: 1px solid #27272a;
+    padding-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .loot-recipients-table .loot-list .loot-recipients-mobile-label {
+    margin-bottom: 0.3rem;
+  }
+  .loot-recipients-items li + li { margin-top: 0.25rem; }
+  .loot-recipients-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0;
+  }
+}
 .dkp-sort-btn {
   background: none;
   border: none;
